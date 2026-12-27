@@ -15,7 +15,7 @@ public class ProtocolloPrEPDAOMem implements ProtocolloPrEPDAO{
 	@Override
 	public ProtocolloPrEP trovaProtocolloAttivo(String username) {
 		for (ProtocolloPrEP p : protocolliInMemoria) {
-			if (p.getUtente().equals(username)) {
+			if (p.getUtente().equals(username) && p.getStatoPrEP()) {
 				return p;
 			}
 		}
@@ -28,23 +28,25 @@ public class ProtocolloPrEPDAOMem implements ProtocolloPrEPDAO{
 	
 	@Override
 	public void aggiornaProtocollo(ProtocolloPrEP protocolloPrEP) {
-		int index = -1;
-	  
-	    for (int i = 0; i < protocolliInMemoria.size(); i++) {
-	        ProtocolloPrEP p = protocolliInMemoria.get(i);
-	        if (p.getStatoPrEP()) {
-	            index = i;
-	            break; 
+	    for (ProtocolloPrEP p : protocolliInMemoria) {
+	        if (p.getIdProtocollo().equals(protocolloPrEP.getIdProtocollo())) {
+	            p.setDataFine(protocolloPrEP.getDataFine());
+	            break;
 	        }
 	    }
-	    protocolliInMemoria.set(index, protocolloPrEP);
 	}
-	
 	
 	@Override
 	public void annullaStatoProtocollo(ProtocolloPrEP protocolloPrEP) {
-		protocolloPrEP.setStatoPrEP(false);
-		protocolloPrEP.setDataFine(LocalDate.now(ZoneId.systemDefault()));
+		for (ProtocolloPrEP p : protocolliInMemoria) {
+		
+		if (p.getIdProtocollo().equals(protocolloPrEP.getIdProtocollo())) {
+			p.setStatoPrEP(false);
+			p.setDataFine(LocalDate.now(ZoneId.systemDefault()));
+            break;
+        	}
+		}
+	
 	}
 	
 	@Override
@@ -52,7 +54,7 @@ public class ProtocolloPrEPDAOMem implements ProtocolloPrEPDAO{
 		List<ProtocolloPrEP> protocolli = new ArrayList<>();
 	    for (ProtocolloPrEP p : protocolliInMemoria) {
 	    	boolean stessoUtente = p.getUtente() != null && p.getUtente().equals(utente);
-            boolean dataValida = p.getDataInizio().isAfter(data);
+            boolean dataValida = !p.getDataInizio().isBefore(data);
 	        if (stessoUtente && dataValida) {
 	            protocolli.add(p);
 	        }
@@ -65,12 +67,22 @@ public class ProtocolloPrEPDAOMem implements ProtocolloPrEPDAO{
 	public boolean esisteProtocollo(String utente, LocalDate data) {
 	    for (ProtocolloPrEP p : protocolliInMemoria) {
 	        boolean stessoUtente = p.getUtente() != null && p.getUtente().equals(utente);
-	        boolean dataInizioValida = p.getDataInizio().isBefore(data);
-	        boolean dataFineValida = p.getDataFine() == null || p.getDataFine().isAfter(data);
+	        boolean dataInizioValida = !p.getDataInizio().isAfter(data);
+	        boolean dataFineValida = p.getDataFine() == null || !p.getDataFine().isBefore(data);
 	        if (stessoUtente && dataInizioValida && dataFineValida) {
 	            return true;
 	        }
 	    }
 	    return false;
+	}
+	
+	@Override
+	public void annullaScaduto(ProtocolloPrEP protocollo) {
+	    for (ProtocolloPrEP p : protocolliInMemoria) {
+	        if (p.getIdProtocollo().equals(protocollo.getIdProtocollo())) {
+	            p.setStatoPrEP(false);
+	            break;
+	        }
+	    }
 	}
 }

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 
 import org.junit.jupiter.api.AfterEach;
@@ -14,9 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import it.tiriguarda.dao.DAOFactory;
 import it.tiriguarda.dao.ProtocolloPrEPDAO;
+import it.tiriguarda.dao.mem.Storage;
 import it.tiriguarda.domain.LivelloRischio;
 import it.tiriguarda.domain.Precauzioni;
-import it.tiriguarda.domain.ProtocolloPrEP;
 import it.tiriguarda.domain.ProtocolloPrEPDaily;
 import it.tiriguarda.domain.SessoBiologico;
 import it.tiriguarda.domain.TipoRapporto;
@@ -44,12 +43,16 @@ class TestRegistraRapportoAppController {
 	
 	@AfterEach
 	void tearDown() {
-		SessionManager.getInstance().clearSessione();
+		/*SessionManager.getInstance().clearSessione();
 		ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
 		ProtocolloPrEP protocolloDiTest = dao.trovaProtocolloAttivo(utenteTest.getUsername()); 
         if (protocolloDiTest!= null) {
         	dao.annullaStatoProtocollo(protocolloDiTest);
-        	}
+        	}*/
+		SessionManager.getInstance().clearSessione();
+	    Storage.getInstance().getProtocolli().clear();
+	    Storage.getInstance().getRapporti().clear();
+		
         }
 	
 	private RapportoBean fakeBean(Precauzioni precauzioni) {
@@ -66,7 +69,7 @@ class TestRegistraRapportoAppController {
 	@DisplayName("Se l'utente ha la PrEP attiva e non il preservativo, il rischio calcolato deve essere NULLO")
 	void testValutaRischioConPrEP() {
 		ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
-		ProtocolloPrEPDaily protocolloDiTest = new ProtocolloPrEPDaily("id123", "utenteTest", LocalDate.now().minusDays(1), true, LocalTime.NOON); 
+		ProtocolloPrEPDaily protocolloDiTest = new ProtocolloPrEPDaily("id123", "utenteTest", LocalDate.now().minusDays(1), true, null); 
         dao.configuraProtocollo(protocolloDiTest);
 		RapportoBean beanInput = fakeBean(Precauzioni.NULLA);
 		

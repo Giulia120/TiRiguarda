@@ -1,7 +1,5 @@
 package it.tiriguarda.controller.graphic;
 
-import java.io.IOException;
-
 import it.tiriguarda.controller.app.RegistraUtenteAppController;
 import it.tiriguarda.domain.SessoBiologico;
 import it.tiriguarda.dto.UtenteBean;
@@ -36,7 +34,7 @@ public class RegistraUtenteGraphicController {
 	private RadioButton radioMasc;
 	
 	@FXML
-	public void onRegistraUtenteButton(ActionEvent event) throws IOException {
+	public void onRegistraUtenteButton(ActionEvent event) {
 		
 		try {
 			UtenteBean bean = new UtenteBean();

@@ -4,7 +4,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import it.tiriguarda.domain.LivelloRischio;
-import it.tiriguarda.domain.TipologiaPrEP;
+import it.tiriguarda.dto.PrEPAttivaBean;
 import it.tiriguarda.dto.ProtocolloPrEPBean;
 import it.tiriguarda.dto.RapportoBean;
 import javafx.fxml.FXMLLoader;
@@ -82,7 +82,7 @@ public class ViewDispatcher {
     }
 
     public static void mostraPrEP() {
-        cambiaSchermata("/it/tiriguarda/view/SceltaPrEP.fxml");
+        cambiaSchermata("/it/tiriguarda/view/MenuPrEP.fxml");
     }
 
     public static void mostraInfo() {
@@ -132,34 +132,47 @@ public class ViewDispatcher {
        	}
     }
     
-    public static void mostraConfermaAnnullamento() {
-    	cambiaSchermata("/it/tiriguarda/view/ConfermaAnnullamentoPrEP.fxml");
+    public static void mostraConfermaAnnullamento(PrEPAttivaBean bean) {
+    	try {
+   		 FXMLLoader loader = new FXMLLoader(
+   	     ViewDispatcher.class.getResource("/it/tiriguarda/view/ConfermaAnnullamentoPrEP.fxml"));
+   	        Parent nuovaVista = loader.load();
+   	        AnnullaPrEPGraphicController controller = loader.getController();
+   	        controller.inizializza(bean);
+   	        finestraPrincipale.setScene(new Scene(nuovaVista));
+   	        finestraPrincipale.show();
+   	    } catch (Exception e) {
+   	        logger.log(Level.SEVERE, "Errore nel caricamento della schermata Conferma Annullamento PrEP", e);
+   	    }
     }
     
-    public static void mostraConfiguraPrEP(TipologiaPrEP tipoPrEP) {
-    	 try {
-    		 FXMLLoader loader = new FXMLLoader(
-    	     ViewDispatcher.class.getResource("/it/tiriguarda/view/ConfiguraPrEP.fxml"));
-    	        Parent nuovaVista = loader.load();
-    	        ConfiguraPrEPGraphicController controller = loader.getController();
-    	        controller.inizializza(tipoPrEP);
-    	        finestraPrincipale.setScene(new Scene(nuovaVista));
-    	        finestraPrincipale.show();
-    	    } catch (Exception e) {
-    	        logger.log(Level.SEVERE, "Errore nel caricamento della schermata Configura PrEP", e);
-    	    }
+    public static void mostraConfiguraPrEP() {
+    	cambiaSchermata("/it/tiriguarda/view/ConfiguraPrEP.fxml");
     }
     
-    public static void mostraSchermataSmsPrEP(ProtocolloPrEPBean bean) {
+    public static void mostraSchermataOldPrEP(ProtocolloPrEPBean bean) {
         try {
-            FXMLLoader loader = new FXMLLoader(ViewDispatcher.class.getResource("/it/tiriguarda/view/RichiestaSMSPrEP.fxml"));
+            FXMLLoader loader = new FXMLLoader(ViewDispatcher.class.getResource("/it/tiriguarda/view/ConfiguraOldPrEP.fxml"));
             Parent nuovaVista = loader.load();            
-            RichiestaSMSPrEPGraphicController controller = loader.getController();
+            ConfiguraOldPrEPGraphicController controller = loader.getController();
             controller.inizializza(bean);
             finestraPrincipale.setScene(new Scene(nuovaVista));
             finestraPrincipale.show();
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "Errore nel caricamento della schermata SMS Rapporto", e);
+            logger.log(Level.SEVERE, "Errore nel caricamento della schermata di Configurazione PrEP conclusa", e);
+        }
+    }
+    
+    public static void mostraSchermataSmsPrEP(ProtocolloPrEPBean bean) {
+        try {
+            FXMLLoader loader = new FXMLLoader(ViewDispatcher.class.getResource("/it/tiriguarda/view/configuraPromPrEP.fxml"));
+            Parent nuovaVista = loader.load();            
+            ConfiguraPromPrEPGraphicController controller = loader.getController();
+            controller.inizializza(bean);
+            finestraPrincipale.setScene(new Scene(nuovaVista));
+            finestraPrincipale.show();
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Errore nel caricamento della schermata Promemroia PrEP", e);
         }
     }
 

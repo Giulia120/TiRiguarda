@@ -16,9 +16,6 @@ public class LoginDAOMem implements LoginDAO {
 		for (Utente u : utentiInMemoria) {
             if (u.getUsername().equals(bean.getUsername()) && u.getPassword().equals(bean.getPassword())) {
                 Utente utenteTrovato = new Utente(u.getUsername(), u.getPassword(), u.getSessoBiologico(), u.getNumeroTelefono());
-                if (u.getProtocolloAttivo() != null) {
-                    utenteTrovato.setProtocolloAttivo(u.getProtocolloAttivo());
-                }
                 return utenteTrovato;
                 }
             }

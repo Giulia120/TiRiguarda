@@ -14,49 +14,42 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.RadioButton;
 
 public class ConfiguraPrEPGraphicController {
 	private TipologiaPrEP tipoPrEP;
 	
-	@FXML private DatePicker dataInizioPrEPPicker;
+	@FXML private RadioButton OnDemandRadio;
 	
-	@FXML private CheckBox checkSMS;
+	@FXML private RadioButton DailyRadio;
+	
+	@FXML private DatePicker dataInizioPrEPPicker;
 	
 	@FXML private Button confermaButton;
 	
 	@FXML private Button backButton;
 	
-	@FXML private TextField orarioPrEP;
-	
-	@FXML private Label tipoPrEPLabel;
+	@FXML private CheckBox OldPrepCheckBox;
 	
 
-	public void inizializza(TipologiaPrEP tipoPrEP) {
-	    this.tipoPrEP = tipoPrEP;
-	    tipoPrEPLabel.setText(tipoPrEP.toString().replace("_", " "));
-	}
-	
 	@FXML public void onConfermaPrEP() {
 		 try {
 			 ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
-			 bean.setTipoPrEP(tipoPrEP);
+			 if(OnDemandRadio.isSelected()) {
+				 bean.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
+			 }else {
+				 bean.setTipoPrEP(TipologiaPrEP.DAILY);
+			 }
+			 
 			 bean.setDataInizio(dataInizioPrEPPicker.getValue());
-       
-			 String oraInserita = orarioPrEP.getText();
-			 LocalTime ora = LocalTime.parse(oraInserita);
-        
-			 bean.setOrario(ora);
-			 PrEPAppController controller = new PrEPAppController();
-        	 controller.configuraPrEP(bean);
-			 ViewDispatcher.mostraSchermataSmsPrEP(bean);
-		 }catch(DateTimeParseException e) {
-			 ViewDispatcher.mostraErrore("Formato orario non valido. Inserisci l'orario nel formato HH:mm.");
-			 orarioPrEP.setText(null);
-		 }catch(ProtocolloAttivoException e) {
-			ViewDispatcher.mostraErrore(e.getMessage());
-			ViewDispatcher.mostraPrEP();
+			 
+			 if (OldPrepCheckBox.isSelected()) {
+				 bean.setStatoPrEP(true);
+				 ViewDispatcher.mostraSchermataSmsPrEP(bean);
+			 } else {
+				 bean.setStatoPrEP(false);
+				 ViewDispatcher.mostraSchermataOldPrEP(bean);
+			 }
 		}catch(DatiIncompletiException e) {
 			ViewDispatcher.mostraErrore(e.getMessage());
 		}catch (DatabaseNonRaggiungibileException e) {

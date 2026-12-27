@@ -1,7 +1,7 @@
 package it.tiriguarda.controller.graphic;
 
 import it.tiriguarda.controller.app.AnnullaPrEPAppController;
-import it.tiriguarda.domain.TipologiaPrEP;
+import it.tiriguarda.dto.PrEPAttivaBean;
 import it.tiriguarda.exception.AnnullamentoPrEPException;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.UtenteNonLoggatoException;
@@ -9,34 +9,23 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 
-public class SceltaPrEPGraphicController {
+public class MenuPrEPGraphicController {
 	
-	@FXML private Button dailyButton;
-	
-	@FXML private Button onDemandButton;
-	
+	@FXML private Button configuraButton;
+
 	@FXML private Button annullaButton;
-	
-	@FXML private Button oldButton;
 	
 	@FXML private Button menuPrincipale;
 	
-	@FXML public void onDaily(ActionEvent event) {
-		ViewDispatcher.mostraConfiguraPrEP(TipologiaPrEP.DAILY);
-	}
-	@FXML public void onOnDemand(ActionEvent event) {
-		ViewDispatcher.mostraConfiguraPrEP(TipologiaPrEP.ON_DEMAND);
-	}
-	
-	@FXML public void onOld(ActionEvent event) {
-		ViewDispatcher.mostraVecchiaPrEP();
+	@FXML public void onConfigura(ActionEvent event) {
+		ViewDispatcher.mostraConfiguraPrEP();
 	}
 	
 	@FXML public void onAnnullaPrEP(ActionEvent event) {
 		try {
 			AnnullaPrEPAppController controller = new AnnullaPrEPAppController();
-			controller.verificaStatoPrEP();
-			ViewDispatcher.mostraConfermaAnnullamento();
+			PrEPAttivaBean bean = controller.ottieniPrEPAttiva();
+			ViewDispatcher.mostraConfermaAnnullamento(bean);
 		}catch(AnnullamentoPrEPException e) {
 			ViewDispatcher.mostraErrore(e.getMessage());
 		}catch(UtenteNonLoggatoException e) {

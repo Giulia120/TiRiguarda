@@ -1,6 +1,7 @@
 package it.tiriguarda.domain;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -12,26 +13,35 @@ public abstract class ProtocolloPrEP {
 	private LocalDate dataInizio;
 	private boolean statoPrEP;
 	private LocalDate dataFine;
-	private LocalTime ora;
 	
-	protected ProtocolloPrEP(String idProtocollo, String utente, TipologiaPrEP tipoPrEP, LocalDate dataInizio, boolean statoPrEP, LocalTime ora) {
+	protected ProtocolloPrEP(String idProtocollo, String utente, TipologiaPrEP tipoPrEP, LocalDate dataInizio, boolean statoPrEP, LocalDate dataFine) {
 		this.idProtocollo = idProtocollo;
 		this.utente = utente;
 		this.tipoPrEP = tipoPrEP;
 		this.dataInizio = dataInizio;
 		this.statoPrEP = statoPrEP;
-		this.dataFine = null;
-		this.ora = ora;
+		this.dataFine = dataFine;
+		
 	}
 	
-	protected ProtocolloPrEP(String idProtocollo, String utente, TipologiaPrEP tipoPrEP, LocalDate dataInizio, LocalDate dataFine, boolean statoPrEP) {
-	    this.idProtocollo = idProtocollo;
-	    this.utente = utente;
-	    this.tipoPrEP = tipoPrEP;
-	    this.dataInizio = dataInizio;
-	    this.statoPrEP = statoPrEP;
-	    this.dataFine = dataFine;
-	    this.ora = null;
+	public boolean controlloSovrapposizioni(LocalDate nuovoInizio, LocalDate nuovaFine) {
+		if(this.dataFine == null) {
+			if(nuovaFine != null && nuovaFine.isBefore(this.dataInizio)) {
+				return false;
+			}
+			return true;
+		}
+		if (nuovaFine == null) {
+	        if (this.dataFine.isBefore(nuovoInizio)) {
+	            return false; 
+	        }
+	        return true;
+	    }
+		if (this.dataFine.isBefore(nuovoInizio) || nuovaFine.isBefore(this.dataInizio)) {
+	        return false; 
+	    } else {
+	        return true;  
+	    }
 	}
 	
 	public abstract List<LocalDateTime> calcolaGiorniPromemoria(LocalDate dataInizio, LocalTime ora, SessoBiologico sesso);
@@ -71,15 +81,9 @@ public abstract class ProtocolloPrEP {
 	public void setDataFine(LocalDate dataFine) {
 		this.dataFine = dataFine;
 	}
-
-	public LocalTime getOra() {
-		return ora;
-	}
-
-	public void setOra(LocalTime ora) {
-		this.ora = ora;
-	}
 	
-	
-
+	public void annulla() {
+		this.statoPrEP = false;
+		this.dataFine = LocalDate.now(ZoneId.systemDefault());
+	}
 }

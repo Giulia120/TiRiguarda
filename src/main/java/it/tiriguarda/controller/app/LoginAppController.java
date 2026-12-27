@@ -20,6 +20,7 @@ public class LoginAppController {
 		Utente utenteTrovato = dao.effetuaLogin(bean);
 		SessionManager sm = SessionManager.getInstance();
 		sm.setUtenteLoggato(utenteTrovato);
+        new PrEPAppController().concludiProtocolliScaduti();
 		logger.info("Login effettuato");
 	}
 }

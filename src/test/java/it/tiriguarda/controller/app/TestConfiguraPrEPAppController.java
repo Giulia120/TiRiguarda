@@ -1,6 +1,8 @@
 package it.tiriguarda.controller.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
@@ -13,7 +15,9 @@ import org.junit.jupiter.api.Test;
 
 import it.tiriguarda.dao.DAOFactory;
 import it.tiriguarda.dao.ProtocolloPrEPDAO;
+import it.tiriguarda.dao.mem.Storage;
 import it.tiriguarda.domain.ProtocolloPrEP;
+import it.tiriguarda.domain.ProtocolloPrEPOnDemand;
 import it.tiriguarda.domain.SessoBiologico;
 import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.domain.Utente;
@@ -39,80 +43,79 @@ import it.tiriguarda.service.SessionManager;
 		@AfterEach
 		void tearDown() {
 			SessionManager.getInstance().clearSessione();
-			ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
-			ProtocolloPrEP protocollo = dao.trovaProtocolloAttivo(utenteTest.getUsername());
-			if (protocollo != null) {
-				dao.annullaStatoProtocollo(protocollo);
-			}
+			Storage.getInstance().getProtocolli().clear();
+			Storage.getInstance().getSms().clear();
 		}
-		private void fakeUtente(String username) {
-			utenteTest = new Utente(username , "password", SessoBiologico.FEMMINILE, "342776990");
+		
+		private void fakeUtente(String username, SessoBiologico sesso) {
+			utenteTest = new Utente(username , "password", sesso, "342776990");
 			SessionManager.getInstance().setUtenteLoggato(utenteTest);
 		}
 		
 		@Test
-		@DisplayName("Configura una PrEP On Demand con data di fine corretta")
-		void testConfiguraPrEPOndemand() {
-			fakeUtente("Utente1");
-			ProtocolloPrEPBean beanTest = new ProtocolloPrEPBean();
+		@DisplayName("Configura una PrEP On Demand femminile con data di fine corretta (+7)")
+		void testConfiguraPrEPOndemandFemminile() {
+			fakeUtente("Utente1", SessoBiologico.FEMMINILE);
+			ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
+			LocalDate dataInizio = LocalDate.now();
+			bean.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
+			bean.setDataInizio(dataInizio);
+			bean.setStatoPrEP(true);
 			
-			beanTest.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
-			LocalDate dataInizio = LocalDate.now().plusDays(1);
-			beanTest.setDataInizio(dataInizio);
-			beanTest.setOrario(LocalTime.of(10, 0));
-			
-			controller.configuraPrEP(beanTest);
-			
-			DAOFactory factory = DAOFactory.getDAOFactory();
-			ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
+			controller.configuraPrEP(bean);
+			ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
 			ProtocolloPrEP protocollo = dao.trovaProtocolloAttivo(utenteTest.getUsername());
-
+			
 			assertEquals(dataInizio.plusDays(7), protocollo.getDataFine());
 		}
 		
-		@Test
-		@DisplayName("Lancia eccezione se si tenta di configurare una PrEP con un protocollo già attivo")
-		void testConfiguraPrEPConProtocolloAttivoLanciaEccezione() {
-			fakeUtente("Utente2");
-			ProtocolloPrEPBean beanPrimo = new ProtocolloPrEPBean();
-			beanPrimo.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
-			beanPrimo.setDataInizio(LocalDate.now().plusDays(1));
-			beanPrimo.setOrario(LocalTime.of(10, 0));
-			
-			controller.configuraPrEP(beanPrimo);
-			
-			ProtocolloPrEPBean beanSecondo = new ProtocolloPrEPBean();
-			beanSecondo.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
-			beanSecondo.setDataInizio(LocalDate.now().plusDays(2));
-			beanSecondo.setOrario(LocalTime.of(14, 0));
-			
-			assertThrows(ProtocolloAttivoException.class, () -> controller.configuraPrEP(beanSecondo));
-		}
 		
 		@Test
-		@DisplayName("Lancia eccezione se si tenta di configurare una PrEP senza specificare l'orario")
-		void testConfiguraPrEPSenzaOrarioLanciaEccezione() {
-			fakeUtente("Utente3");
-			ProtocolloPrEPBean beanTest = new ProtocolloPrEPBean();
-			beanTest.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
-			beanTest.setDataInizio(LocalDate.now().plusDays(1));
+		@DisplayName("Lancia eccezione se si tenta di configurare una PrEP che si sovrappone ad un'altra")
+		void testConfiguraPrEPConSovrapposizioneLanciaEccezione() {
+			fakeUtente("Utente2", SessoBiologico.MASCHILE);
+			ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
+			LocalDate inizioEsistente = LocalDate.now().minusDays(5);
+			LocalDate fineEsistente = inizioEsistente.plusDays(2);
+			ProtocolloPrEP esistente = new ProtocolloPrEPOnDemand("id-test-1", utenteTest.getUsername(), inizioEsistente, false, fineEsistente);
+			dao.configuraProtocollo(esistente);
 			
-			assertThrows(Exception.class, () -> controller.configuraPrEP(beanTest));
-		}
-		
-		@Test
-		@DisplayName("Configura una PrEP con fine nel passato: il protocollo non risulta attivo")
-		void testConfiguraPrEPConFineNelPassatoVieneAnnullata() {
-			fakeUtente("Utente4");
 			ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
+			bean.setDataInizio(fineEsistente);
+			bean.setTipoPrEP(TipologiaPrEP.DAILY);
+			bean.setStatoPrEP(true);
+			
+			
+			assertThrows(ProtocolloAttivoException.class, () -> controller.configuraPrEP(bean));
+		}
+		
+		@Test
+		@DisplayName("Disattiva una PrEP On Demand scaduta quando si chiama concludiProtocolliScaduti")
+		void testConcludiProtocolloOnDemandScaduto() {
+			fakeUtente("Utente3", SessoBiologico.MASCHILE);
+			ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
+			LocalDate inizio = LocalDate.now().minusDays(10);
+			ProtocolloPrEP protocollo = new ProtocolloPrEPOnDemand("id-test-1", utenteTest.getUsername(), inizio, true, inizio.plusDays(2));
+			dao.configuraProtocollo(protocollo);
+			
+			controller.concludiProtocolliScaduti();
+			
+			assertNull(dao.trovaProtocolloAttivo(utenteTest.getUsername()));
+		}
+		
+		@Test
+		@DisplayName("Configura una PrEP attiva con orario e verifica che vengano programmati gli SMS")
+		void testConfiguraPrEPProgrammaSms() {
+			fakeUtente("Utente4", SessoBiologico.FEMMINILE);
+			ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
+			bean.setDataInizio(LocalDate.now());
 			bean.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
-			LocalDate dataInizioPassata = LocalDate.now().minusDays(10);
-			bean.setDataInizio(dataInizioPassata);
+			bean.setStatoPrEP(true);
 			bean.setOrario(LocalTime.of(10, 0));
+			
 			controller.configuraPrEP(bean);
-			DAOFactory factory = DAOFactory.getDAOFactory();
-			ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
-			ProtocolloPrEP protocolloAttivo = dao.trovaProtocolloAttivo(utenteTest.getUsername());
-			assertEquals(false, protocolloAttivo.getStatoPrEP());
+			
+			assertFalse(Storage.getInstance().getSms().isEmpty());
+			
 		}
 }

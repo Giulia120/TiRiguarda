@@ -20,26 +20,13 @@ public class UtenteDAOMem implements UtenteDAO {
         for (Utente u : utentiInMemoria) {
             if (u.getUsername().equals(username)) {
                 Utente utente = new Utente(u.getUsername(), u.getPassword(), u.getSessoBiologico(), u.getNumeroTelefono());
-                if (u.getProtocolloAttivo() != null) {
-                    utente.setProtocolloAttivo(u.getProtocolloAttivo());
-                }
+                
                 return utente;
             }
         }
-        logger.warning(() ->"Nessun utente trovato in memoria con username: " + username);
         return null;
     }
     
-    @Override
-    public void eliminaProtocolloAttivo(Utente utente) {
-        for (Utente u : utentiInMemoria) {
-            if (u.getUsername().equals(utente.getUsername())) {
-                u.setProtocolloAttivo(null);
-                return;
-            }
-        }
-        logger.warning("Impossibile eliminare protocollo: utente non trovato in memoria (" + utente.getUsername() + ")");
-    }
     
     @Override
     public void aggiornaPwdUtente(Utente utente) {
@@ -74,14 +61,4 @@ public class UtenteDAOMem implements UtenteDAO {
         return null;
     }
     
-    @Override
-    public void aggiornaProtocolloAttivo(Utente utente) {
-        for (Utente u : utentiInMemoria) {
-            if (u.getUsername().equals(utente.getUsername())) {
-                u.setProtocolloAttivo(utente.getProtocolloAttivo());
-                return;
-            }
-        }
-        logger.warning("Impossibile aggiornare protocollo: utente non trovato in memoria (" + utente.getUsername() + ")");
-    }
 }

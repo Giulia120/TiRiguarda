@@ -7,7 +7,9 @@ import it.tiriguarda.controller.app.RegistraTestAppController;
 import it.tiriguarda.domain.TipoTest;
 import it.tiriguarda.dto.TestBean;
 import it.tiriguarda.exception.DataFuturaException;
+import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
+import it.tiriguarda.exception.FileSystemNonRaggiungibileException;
 import it.tiriguarda.exception.UtenteNonLoggatoException;
 
 public class RegistraTestCLIController {
@@ -43,6 +45,9 @@ public class RegistraTestCLIController {
 			} catch (UtenteNonLoggatoException e) {
 				ViewCLI.stampaErroreSistema(e.getMessage());
 				throw e;
+			} catch (DatabaseNonRaggiungibileException | FileSystemNonRaggiungibileException e) {
+			    ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
+			    return;
 			}
 		}
 	}

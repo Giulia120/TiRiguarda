@@ -42,7 +42,7 @@ public class SmsDAODB implements SmsDAO {
 	
 	@Override
 	public void eliminaSmsProgrammati(String username, TipoSms tipoSms) {
-		String sql = "delete from `Sms` where (`utente` = ? AND `tipo` = ? )";
+		String sql = "delete from `Sms` where (`utente` = ? AND `tipo` = ? AND `stato` = 'DA_INVIARE')";
 		try (Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);){
 			ps.setString(1, username);
@@ -53,6 +53,37 @@ public class SmsDAODB implements SmsDAO {
 			logger.log(Level.SEVERE, "Errore SQL durante l'eliminazione dell'sms", e);
 			throw new DatabaseNonRaggiungibileException("Impossibile contattare il server.");
 		}
+	}
+	
+	@Override
+	public Sms recuperaSms(String utente, TipoSms tipo) {
+	    String sql = "SELECT `utente`, `idSms`, `testo`, `dataSpedizione`, `stato`, `tipo` " +
+	                 "FROM `Sms` WHERE `utente` = ? AND `tipo` = ? AND `stato` = ? " +
+	                 "LIMIT 1";
+
+	    try (Connection conn = ConnectionFactory.getConnection();
+	         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+	        ps.setString(1, utente);
+	        ps.setString(2, tipo.name());
+	        ps.setString(3, StatoSms.DA_INVIARE.name());
+
+	        try (ResultSet rs = ps.executeQuery()) {
+	            if (rs.next()) {
+	                return new Sms(
+	                        rs.getString("utente"),
+	                        rs.getString("idSms"),
+	                        rs.getString("testo"),
+	                        rs.getObject("dataSpedizione", LocalDateTime.class),
+	                        TipoSms.valueOf(rs.getString("tipo"))
+	                );
+	            }
+	            return null;
+	        }
+	    } catch (SQLException e) {
+	        logger.log(Level.SEVERE, "Errore SQL durante il recupero dell'sms programmato", e);
+	        throw new DatabaseNonRaggiungibileException("Impossibile contattare il server.");
+	    }
 	}
 	
 	@Override

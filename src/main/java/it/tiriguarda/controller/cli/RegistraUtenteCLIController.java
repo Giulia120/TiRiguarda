@@ -5,9 +5,9 @@ import java.util.Scanner;
 import it.tiriguarda.controller.app.RegistraUtenteAppController;
 import it.tiriguarda.domain.SessoBiologico;
 import it.tiriguarda.dto.UtenteBean;
+import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
 import it.tiriguarda.exception.UsernameEsistenteException;
-import it.tiriguarda.exception.UtenteNonLoggatoException;
 
 public class RegistraUtenteCLIController {
 	
@@ -55,9 +55,8 @@ public class RegistraUtenteCLIController {
 				
 			} catch (DatiIncompletiException | UsernameEsistenteException e) {
 				ViewCLI.stampaErrore(e.getMessage());
-			}catch(UtenteNonLoggatoException e) {
-				ViewCLI.stampaErroreSistema(e.getMessage());
-				throw e;
+			}catch(DatabaseNonRaggiungibileException e) {
+				ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
 			}
 		}
 	}

@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +24,7 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 	
 	@Override
 	public ProtocolloPrEP trovaProtocolloAttivo(String username) {
-		String sql = "select `idProtocollo`, `utente`, `tipoPrEP`, `dataInizio`, `statoPrEP`, `dataFine`, `ora` from `ProtocolloPrEP` where `utente` = ? and `statoPrEP` = 1";
+		String sql = "select `idProtocollo`, `utente`, `tipoPrEP`, `dataInizio`, `statoPrEP`, `dataFine` from `ProtocolloPrEP` where `utente` = ? and `statoPrEP` = 1";
 		try (Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);) {
 			ps.setString(1, username);
@@ -38,16 +37,18 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 				String tipoPrEP = (rs.getString("tipoPrEP"));
 				LocalDate dataInizio = (rs.getDate("dataInizio").toLocalDate());
 				boolean statoPrEP = (rs.getBoolean("statoPrEP"));
-				LocalTime ora = (rs.getTime("ora").toLocalTime());
+				
+				java.sql.Date sqlDataFine = rs.getDate("dataFine");
+	            LocalDate dataFine = (sqlDataFine != null) ? sqlDataFine.toLocalDate() : null;
 				
 				ProtocolloPrEP prot;
 				
 				if(tipoPrEP.equals("DAILY")) {
-					ProtocolloPrEPDaily protocollo = new ProtocolloPrEPDaily(idProtocollo, utente, dataInizio, statoPrEP, ora);
+					ProtocolloPrEPDaily protocollo = new ProtocolloPrEPDaily(idProtocollo, utente, dataInizio, statoPrEP, dataFine);
 					prot = protocollo;
 				}
 				else {
-					ProtocolloPrEPOnDemand protocollo = new ProtocolloPrEPOnDemand(idProtocollo, utente, dataInizio, statoPrEP, ora);
+					ProtocolloPrEPOnDemand protocollo = new ProtocolloPrEPOnDemand(idProtocollo, utente, dataInizio, statoPrEP, dataFine);
 					prot = protocollo;
 				}
 				return prot;
@@ -63,8 +64,8 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 	
 	@Override
 	public void configuraProtocollo(ProtocolloPrEP protocolloPrEP) {
-		String sql = "insert into `ProtocolloPrEP`(`idProtocollo`, `utente`, `tipoPrEP`, `dataInizio`, `statoPrEP`,`dataFine`, `ora`) "
-				+ "values(?, ?, ?, ?, ?, ?, ?)";
+		String sql = "insert into `ProtocolloPrEP`(`idProtocollo`, `utente`, `tipoPrEP`, `dataInizio`, `statoPrEP`,`dataFine`) "
+				+ "values(?, ?, ?, ?, ?, ?)";
 		try(Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);) {
 			ps.setString(1, protocolloPrEP.getIdProtocollo());
@@ -76,11 +77,6 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 			    ps.setDate(6, java.sql.Date.valueOf(protocolloPrEP.getDataFine()));
 			} else {
 			    ps.setNull(6, java.sql.Types.DATE);
-			}
-			if (protocolloPrEP.getOra() != null) {
-				ps.setTime(7, java.sql.Time.valueOf(protocolloPrEP.getOra()));
-			}else {
-				ps.setNull(7, java.sql.Types.TIME);
 			}
 			
 			ps.executeUpdate();
@@ -128,6 +124,8 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 		List<ProtocolloPrEP> protocolli = new ArrayList<>();
 		try (Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);) {
+			
+			System.out.println("[DEBUG DAO] Valore di 'data' passato a PreparedStatement: " + data);
 			ps.setString(1, utente);
 			ps.setDate(2, java.sql.Date.valueOf(data));
 			
@@ -173,6 +171,22 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 				logger.log(Level.SEVERE, "Errore SQL durante la rierca del protocollo PrEP", e);
 				throw new DatabaseNonRaggiungibileException("Impossibile contattare il server.");
 			}
+	}
+	
+	@Override
+	public void annullaScaduto(ProtocolloPrEP protocollo) {
+		String sql = "UPDATE ProtocolloPrEP SET statoPrEP = ? WHERE idProtocollo = ?";
+	    try(Connection conn = ConnectionFactory.getConnection();
+	        PreparedStatement ps = conn.prepareStatement(sql)) {
+
+	        ps.setBoolean(1, false);
+	        ps.setString(2, protocollo.getIdProtocollo());
+
+	        ps.executeUpdate();
+
+	    } catch(SQLException e) {
+	        throw new DatabaseNonRaggiungibileException("Errore aggiornamento protocollo.");
+	    }
 	}
 	
 	

@@ -11,6 +11,7 @@ import it.tiriguarda.exception.DataFuturaException;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
 import it.tiriguarda.exception.FileSystemNonRaggiungibileException;
+import it.tiriguarda.exception.UtenteNonLoggatoException;
 import it.tiriguarda.util.GeneratorePDFUtil;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -61,7 +62,10 @@ public class RiepilogoGraphicController {
 	    	ViewDispatcher.mostraErrore(e.getMessage());
 	    }catch (FileNotFoundException e) {
 	        ViewDispatcher.mostraErrore("Errore nella generazione del PDF: " + e.getMessage());
-	    }
+	    } catch (UtenteNonLoggatoException e) {
+	    	ViewDispatcher.mostraErrore(e.getMessage());
+	        ViewDispatcher.mostraLogin();
+		}
 	}
 		
 	@FXML

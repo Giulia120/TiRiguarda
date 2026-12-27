@@ -56,7 +56,7 @@ public class MenuPrincipaleCLIController {
 					break;
 					
 				case "5":
-					SceltaPrEPCLIController prEPController = new SceltaPrEPCLIController();
+					MenuPrEPCLIController prEPController = new MenuPrEPCLIController();
 					prEPController.avviaPrEP(scanner);
 					break;
 					

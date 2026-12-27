@@ -10,7 +10,6 @@ import java.util.logging.Logger;
 import it.tiriguarda.dao.ConnectionFactory;
 import it.tiriguarda.dao.UtenteDAO;
 import it.tiriguarda.domain.SessoBiologico;
-import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.domain.Utente;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 
@@ -37,7 +36,7 @@ public class UtenteDAODB implements UtenteDAO{
 	
 	@Override
 	public Utente trovaPerUsername(String usernameDaTrovare) {
-		String sql = "select `username`, `password`, `sessoBiologico`, `numeroTelefono`, `protocolloAttivo` from `Utente` where `username` = ?";
+		String sql = "select `username`, `password`, `sessoBiologico`, `numeroTelefono` from `Utente` where `username` = ?";
 		try (Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);) {
 			ps.setString(1, usernameDaTrovare);
@@ -50,9 +49,6 @@ public class UtenteDAODB implements UtenteDAO{
 				String sesso = (rs.getString("sessoBiologico"));
 				String telefono = (rs.getString("numeroTelefono"));
 				Utente utente = new Utente(username, password, SessoBiologico.valueOf(sesso), telefono);
-				if (rs.getString("protocolloAttivo") != null) {
-					utente.setProtocolloAttivo(TipologiaPrEP.valueOf(rs.getString("protocolloAttivo")));
-				}
 				return utente;
 			}else {
 				return null;
@@ -64,19 +60,6 @@ public class UtenteDAODB implements UtenteDAO{
 		}
 	}
 	
-	@Override 
-	public void eliminaProtocolloAttivo(Utente utente) {
-		String sql = "update `Utente` set `protocolloAttivo` = NULL where `username` = ? ";
-		try (Connection conn = ConnectionFactory.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);) {
-			ps.setString(1, utente.getUsername());
-			ps.executeUpdate();
-			
-			}catch(SQLException e) {
-				logger.log(Level.SEVERE, "Errore SQL durante l'eliminazione del protocollo attivo", e);
-				throw new DatabaseNonRaggiungibileException("Impossibile contattare il server.");
-		}
-	}
 	
 	@Override
 	public void aggiornaPwdUtente(Utente utente) {
@@ -124,21 +107,5 @@ public class UtenteDAODB implements UtenteDAO{
 				throw new DatabaseNonRaggiungibileException("Impossibile contattare il server.");
 		}
 		return numeroTelefono;
-	}
-	
-	@Override
-	public void aggiornaProtocolloAttivo(Utente utente) {
-		String sql = "update `Utente` set `protocolloAttivo` = ? where `username` = ?";
-	    try(Connection conn = ConnectionFactory.getConnection();
-	        PreparedStatement ps = conn.prepareStatement(sql)) {
-
-	        ps.setString(1, utente.getProtocolloAttivo().name());
-	        ps.setString(2, utente.getUsername());
-	        ps.executeUpdate();
-
-	    } catch(SQLException e) {
-	    	logger.log(Level.SEVERE, "Errore SQL durante l'aggiornamento del protocollo attivo", e);
-	        throw new DatabaseNonRaggiungibileException("Errore aggiornamento utente.");
-	    }
 	}
 }

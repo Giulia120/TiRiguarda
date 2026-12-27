@@ -8,7 +8,6 @@ CREATE TABLE `tiriguardadatabase`.`Utente`(
     `password` CHAR(64) NOT NULL,
     `sessoBiologico` ENUM('FEMMINILE', 'MASCHILE') NOT NULL,
     `numeroTelefono` VARCHAR(50) NOT NULL,
-    `protocolloAttivo` VARCHAR(45) DEFAULT NULL,
     PRIMARY KEY (`username`))
 ENGINE = InnoDB;
 
@@ -20,7 +19,6 @@ CREATE TABLE `tiriguardadatabase`.`ProtocolloPrEP`(
     `dataInizio` DATE NOT NULL,
     `statoPrEP` BOOLEAN NOT NULL DEFAULT 1,
     `dataFine` DATE,
-    `ora` TIME,
 	PRIMARY KEY (`idProtocollo`),
 
     CONSTRAINT `protocollo_utente`

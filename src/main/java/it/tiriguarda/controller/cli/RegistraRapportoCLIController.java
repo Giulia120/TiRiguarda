@@ -54,15 +54,14 @@ public class RegistraRapportoCLIController {
 			        smsController.avvia(beanAggiornato, scanner); 
 			    } else {
 			    	ViewCLI.stampaMessaggio(String.format("%nATTENZIONE: il tuo rapporto ha un %s rischio. Il periodo finestra è già terminato: quindi ti consigliamo di fare un test prima possibile!", beanAggiornato.getRischio().toString()));
-			    	ViewCLI.stampaMessaggio("Vuoi procedere con la registrazione? (si per confermare, q per annullare): ");
-			        
-			        String rispostaInfo = scanner.nextLine().trim().toLowerCase();
-			        
-			        if (rispostaInfo.equals("q")) {
+			    	
+			        if (chiediConferma(scanner)) {
+			        	appController.salvaRapportoDefinitivo(beanAggiornato);
 			        	ViewCLI.stampaMessaggio("[INFO] Registrazione rapporto annullata!");
 			            return false; 
 			        } else {
-			            appController.salvaRapportoDefinitivo(beanAggiornato);
+			        	ViewCLI.stampaMessaggio("[INFO] Registrazione rapporto annullata!");
+			            return false; 
 			        }
 			    }
 			} else {
@@ -126,5 +125,19 @@ public class RegistraRapportoCLIController {
 				default: ViewCLI.stampaInvalido();
 			}
 		}
+	}
+	
+	private boolean chiediConferma(Scanner scanner) {
+		while (true) {
+	        ViewCLI.stampaMessaggio("Vuoi procedere con la registrazione? (si per confermare, q per annullare): ");
+	        String risposta = scanner.nextLine().trim().toLowerCase();
+	        if (risposta.equals("si")) {
+	        	return true;
+	        } else if (risposta.equals("q")) {
+	        	return false;
+	        } else {
+	        ViewCLI.stampaInvalido();
+	        }
+	    }
 	}
 }

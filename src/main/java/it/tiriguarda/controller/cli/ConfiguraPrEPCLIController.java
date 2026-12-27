@@ -1,49 +1,51 @@
 package it.tiriguarda.controller.cli;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
-import it.tiriguarda.controller.app.PrEPAppController;
 import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.dto.ProtocolloPrEPBean;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
-import it.tiriguarda.exception.ProtocolloAttivoException;
 
 public class ConfiguraPrEPCLIController {
 	
-	public void avviaConfigurazione(TipologiaPrEP tipoPrEP, Scanner scanner) {
+	public void avviaConfigurazione(Scanner scanner) {
 		boolean completato = false;
 		while (!completato) {
 			ViewCLI.stampaTitolo("CONFIGURAZIONE PrEP");
-			ViewCLI.stampaMessaggio("Tipo PrEP selezionato: " + tipoPrEP);
-			if (tipoPrEP == TipologiaPrEP.ON_DEMAND) {
-				ViewCLI.stampaMessaggio("Prendere 2 pasticche da 2 a 24 ore prima del rapporto");
+			TipologiaPrEP tipo = leggiTipoPrEP(scanner);
+			if (tipo == null) {
+				return;
 			}
-			LocalDate dataInizio = ViewCLI.leggiData(scanner);
-			if (dataInizio == null) return;
-            
-			LocalTime orario = leggiOrario(scanner);
-			if (orario == null) return;
+			
+			LocalDate dataInizio = leggiData(scanner);
+			if (dataInizio == null) { 
+				return;
+			}
+			
+			Boolean isAttiva = leggiStatoPrEP(scanner);
+			if (isAttiva == null) {
+				return;
+			}
 
 			
 			try {
 				ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
-				bean.setTipoPrEP(tipoPrEP);
+				bean.setTipoPrEP(tipo);
 				bean.setDataInizio(dataInizio);
-				bean.setOrario(orario);
+				bean.setStatoPrEP(isAttiva);
 				
-				PrEPAppController controller = new PrEPAppController();
-                controller.configuraPrEP(bean);
-                RichiestaSMSPrEPCLIController smsController = new RichiestaSMSPrEPCLIController();
-                smsController.avvia(bean, scanner);
-                completato = true;
-            } catch (ProtocolloAttivoException e) {
-                ViewCLI.stampaErrore(e.getMessage());
-                completato = true;
-                return;
+				if (isAttiva) {
+					ConfiguraPromPrEPCLIController smsController = new ConfiguraPromPrEPCLIController();
+					smsController.avvia(bean, scanner);
+				} else {
+					ConfiguraOldPrEPCLIController oldController = new ConfiguraOldPrEPCLIController();
+					oldController.avviaConfigurazione(bean, scanner);
+				}
+				completato = true;
             } catch (DatiIncompletiException e) {
             	ViewCLI.stampaErrore(e.getMessage());
             } catch (DatabaseNonRaggiungibileException e) {
@@ -53,20 +55,63 @@ public class ConfiguraPrEPCLIController {
     }
 }
 	
-    private LocalTime leggiOrario(Scanner scanner) {
-        while(true) {
-        	ViewCLI.stampaMessaggio("Inserisci l'orario dei promemoria (HH:mm): ");
-            String input = scanner.nextLine();
-            if(input.equalsIgnoreCase("q")) {
-                return null;
-            }
-            try{
-                return LocalTime.parse(input);
-            } catch(DateTimeParseException e) {
-            	ViewCLI.stampaMessaggio("[ERRORE] Formato orario non valido.");
-            }
-        }
-    }
+	private TipologiaPrEP leggiTipoPrEP(Scanner scanner) {
+		while (true) {
+			ViewCLI.stampaMessaggio("Che tipo di PrEP vuoi configurare?\n");
+			ViewCLI.mostraMenu(
+				"Daily",
+				"On Demand"
+			);
+			String risposta = scanner.nextLine().trim();
+			if (risposta.equalsIgnoreCase("q")) {
+				return null;
+			}
+			if (risposta.equals("1")) {
+				return TipologiaPrEP.DAILY;
+			}
+			if (risposta.equals("2")) {
+				return TipologiaPrEP.ON_DEMAND;
+			}
+			ViewCLI.stampaInvalido();
+		}
+	}
+	
+	private Boolean leggiStatoPrEP(Scanner scanner) {
+		while (true) {
+			ViewCLI.stampaMessaggio("Stai assumendo questa PrEP attualmente? [si/no]: ");
+			String risposta = scanner.nextLine().trim();
+
+			if (risposta.equalsIgnoreCase("q")) {
+				return null;
+			}
+			if (risposta.equalsIgnoreCase("si") || risposta.equalsIgnoreCase("sì")) {
+				return true;
+			}
+			if (risposta.equalsIgnoreCase("no")) {
+				return false;
+			}
+			ViewCLI.stampaInvalido();
+		}
+	}
+	
+	private static LocalDate leggiData(Scanner scanner) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+		
+		while (true) {
+			System.out.print("Inserisci la data di inizio [gg/mm/aaaa]: ");
+			String input = scanner.nextLine();
+			
+			if (input.equalsIgnoreCase("q")) {
+				return null;
+			}
+			
+			try {
+				return LocalDate.parse(input, formatter);
+			} catch (DateTimeParseException e) {
+				System.out.println("Formato o data non valido! Usa gg/mm/aaaa.");
+			}
+		}
+	}
 	
 }
 

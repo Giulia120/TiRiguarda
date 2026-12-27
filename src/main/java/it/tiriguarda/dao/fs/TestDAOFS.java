@@ -37,7 +37,7 @@ public class TestDAOFS implements TestDAO {
             bw.write(riga);
             bw.newLine();
         } catch (IOException e) {
-        	logger.log(Level.SEVERE, "Errore SQL durante la registrazione del test", e);
+        	logger.log(Level.SEVERE, "Errore I/O durante la registrazione del test", e);
             throw new FileSystemNonRaggiungibileException("Impossibile salvare il test sul file system locale.");
         }
     }
@@ -50,7 +50,7 @@ public class TestDAOFS implements TestDAO {
     	if (!Files.exists(path)) {
             return test;
         }
-    	try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {
+    	try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH, StandardCharsets.UTF_8))) {
             String riga;
             while ((riga = br.readLine()) != null) {
                 if (riga.trim().isEmpty()) {
@@ -74,7 +74,7 @@ public class TestDAOFS implements TestDAO {
                 }
             }
         } catch (IOException e) {
-        	logger.log(Level.SEVERE, "Errore SQL durante il riepilogo (test)", e);
+        	logger.log(Level.SEVERE, "Errore I/O durante il riepilogo (test)", e);
             throw new FileSystemNonRaggiungibileException("Impossibile leggere i test dal file system locale.");
         }
         return test;

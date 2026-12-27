@@ -1,17 +1,12 @@
 package it.tiriguarda.controller.app;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
 import it.tiriguarda.dao.DAOFactory;
-import it.tiriguarda.dao.ProtocolloPrEPDAO;
 import it.tiriguarda.dao.SmsDAO;
-import it.tiriguarda.domain.ProtocolloPrEP;
 import it.tiriguarda.domain.Sms;
 import it.tiriguarda.domain.TipoSms;
-import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.domain.Utente;
 import it.tiriguarda.dto.SmsBean;
 import it.tiriguarda.exception.UtenteNonLoggatoException;
@@ -36,13 +31,13 @@ public class GestioneSmsAppController {
 	
 	public void cancellaSmsProgrammati(String username, TipoSms tipoSms) {
         DAOFactory factory = DAOFactory.getDAOFactory();
-        SmsDAO smsDao = factory.createSmsDAO(); 
+        SmsDAO smsDao = factory.createSmsDAO();
         
         smsDao.eliminaSmsProgrammati(username, tipoSms);
         logger.info(() -> "Cancellati SMS futuri di tipo " + tipoSms.name() + " per l'utente " + username);
     }
 	
-	public void programmaPromemoriaPrEP() {
+	/*public void programmaPromemoriaPrEP() {
 		Utente utente = SessionManager.getInstance().getUtenteLoggato();
 	    if (utente == null) {
 	        throw new UtenteNonLoggatoException();
@@ -68,5 +63,5 @@ public class GestioneSmsAppController {
 	    	}
 	    	logger.info("Programmato SMS nel sistema.");
 	    }
-	}
+	}*/
 }

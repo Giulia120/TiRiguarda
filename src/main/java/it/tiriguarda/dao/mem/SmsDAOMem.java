@@ -22,8 +22,20 @@ public class SmsDAOMem implements SmsDAO {
 	@Override
 	public void eliminaSmsProgrammati(String username, TipoSms tipoSms) {
 		smsInMemoria.removeIf(sms -> 
-			sms.getUtente().equals(username) && sms.getTipo() == tipoSms
+			sms.getUtente().equals(username) && sms.getTipo() == tipoSms && sms.getStato() == StatoSms.DA_INVIARE
 		);
+	}
+	
+	@Override
+	public Sms recuperaSms(String utente, TipoSms tipo) {
+	    for (Sms sms : smsInMemoria) {
+	        if (sms.getUtente().equals(utente) 
+	                && sms.getTipo() == tipo 
+	                && sms.getStato() == StatoSms.DA_INVIARE) {
+	            return sms;
+	        }
+	    }
+	    return null;
 	}
 
 	@Override

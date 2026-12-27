@@ -10,6 +10,7 @@ import it.tiriguarda.exception.DataFuturaException;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
 import it.tiriguarda.exception.FileSystemNonRaggiungibileException;
+import it.tiriguarda.exception.UtenteNonLoggatoException;
 
 public class RiepilogoCLIController {
 	
@@ -29,6 +30,9 @@ public class RiepilogoCLIController {
             ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
         } catch (DatiIncompletiException | DataFuturaException e) {
 			ViewCLI.stampaErrore(e.getMessage());
+		} catch (UtenteNonLoggatoException e) {
+			ViewCLI.stampaErroreSistema(e.getMessage());
+			throw e;
 		}
 	}
 

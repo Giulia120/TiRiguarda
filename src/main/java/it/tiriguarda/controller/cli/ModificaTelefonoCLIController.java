@@ -12,7 +12,7 @@ public class ModificaTelefonoCLIController {
 	
 	public void avvia(Scanner scanner) {
 		
-		ViewCLI.stampaTitolo("Modfica Telefono");
+		ViewCLI.stampaTitolo("Modifica Telefono");
 		
 		while (true) {
 			ViewCLI.stampaMessaggio("Inserisci il nuovo numero di telefono: ");

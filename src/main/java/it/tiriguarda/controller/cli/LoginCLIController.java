@@ -5,6 +5,7 @@ import java.util.Scanner;
 import it.tiriguarda.controller.app.LoginAppController;
 import it.tiriguarda.dto.CredenzialiBean;
 import it.tiriguarda.exception.CredenzialiErrateException;
+import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
 
 public class LoginCLIController {
@@ -65,6 +66,9 @@ public class LoginCLIController {
 			ViewCLI.stampaErrore(e.getMessage());
 			scanner.nextLine();
 			return false;
+		} catch (DatabaseNonRaggiungibileException e) {
+		    ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
+		    return true;
 		}
 	}
 }

@@ -10,7 +10,6 @@ import java.util.logging.Logger;
 import it.tiriguarda.dao.ConnectionFactory;
 import it.tiriguarda.dao.LoginDAO;
 import it.tiriguarda.domain.SessoBiologico;
-import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.domain.Utente;
 import it.tiriguarda.dto.CredenzialiBean;
 import it.tiriguarda.exception.CredenzialiErrateException;
@@ -37,9 +36,6 @@ public class LoginDAODB implements LoginDAO {
                     		rs.getString("password"),
                     		SessoBiologico.valueOf(rs.getString("sessoBiologico")),
                     		rs.getString("numeroTelefono"));
-                    if (rs.getString("protocolloAttivo") != null) {
-    					utenteTrovato.setProtocolloAttivo(TipologiaPrEP.valueOf(rs.getString("protocolloAttivo")));
-    				}
     				return utenteTrovato;
     			}else {
     				throw new CredenzialiErrateException();

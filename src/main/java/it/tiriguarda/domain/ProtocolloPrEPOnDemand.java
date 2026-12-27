@@ -10,12 +10,10 @@ import java.util.List;
 import it.tiriguarda.exception.DatiIncompletiException;
 
 public class ProtocolloPrEPOnDemand extends ProtocolloPrEP{
-	public ProtocolloPrEPOnDemand(String idProtocollo, String utente, LocalDate dataInizio, boolean statoPrEP, LocalTime ora) {
-        super(idProtocollo, utente, TipologiaPrEP.ON_DEMAND, dataInizio, statoPrEP, ora);
-    }
 	
-	public ProtocolloPrEPOnDemand(String idProtocollo, String utente, LocalDate dataInizio, LocalDate dataFine, boolean statoPrEP) {
-	    super(idProtocollo, utente, TipologiaPrEP.ON_DEMAND, dataInizio, dataFine, statoPrEP);
+	public ProtocolloPrEPOnDemand(String idProtocollo, String utente, LocalDate dataInizio, boolean statoPrEP, LocalDate dataFine) {
+		super(idProtocollo, utente, TipologiaPrEP.ON_DEMAND, dataInizio, statoPrEP, dataFine);
+		
 	}
 	
     @Override

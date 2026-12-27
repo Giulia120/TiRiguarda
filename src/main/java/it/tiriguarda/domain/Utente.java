@@ -7,7 +7,6 @@ public class Utente {
 	private String password;
 	private final SessoBiologico sessoBiologico;
 	private String numeroTelefono;
-	private TipologiaPrEP protocolloAttivo;
 	
 	
 	public Utente (String username, String passwordHash, SessoBiologico sessoBiologico, String numeroTelefono) {
@@ -35,16 +34,6 @@ public class Utente {
 
 	public String getNumeroTelefono() {
 		return numeroTelefono;
-	}
-
-
-	public void setProtocolloAttivo(TipologiaPrEP protocolloAttivo) {
-		this.protocolloAttivo = protocolloAttivo;
-	}
-
-
-	public TipologiaPrEP getProtocolloAttivo() {
-	    return protocolloAttivo;
 	}
 
 	public String getPassword() {
