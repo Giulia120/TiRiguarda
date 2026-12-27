@@ -61,32 +61,4 @@ public class RicalcoloSMSPrEP implements NuovoRapportoObserver {
             }
         }
   }
-    /*public void update() {
-        this.utente = subject.getUtenteRapportoSalvato();
-        this.nuovoRapporto = subject.getUltimoRapportoSalvato();
-        
-        ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
-        ProtocolloPrEP protocollo = dao.trovaProtocolloAttivo(utente.getUsername());
-
-        if (protocollo instanceof ProtocolloPrEPOnDemand onDemand) {
-        	onDemand = (ProtocolloPrEPOnDemand) protocollo;
-        	onDemand.aggiornaDataFine(nuovoRapporto.getData(), utente.getSessoBiologico());
-        
-            dao.aggiornaProtocollo(onDemand);
-        	
-        	GestioneSmsAppController smsController = new GestioneSmsAppController();
-            smsController.cancellaSmsProgrammati(utente.getUsername(), TipoSms.PREP_OD);
-            
-        	List<LocalDateTime> date = onDemand.calcolaGiorniPromemoria(nuovoRapporto.getData(), protocollo.getOra(), utente.getSessoBiologico());
-        	
-            for (LocalDateTime data : date) {
-                SmsBean bean = new SmsBean();
-                bean.setTesto("Ricordati di assumere la PrEP");
-                bean.setDataSpedizione(data);
-                bean.setStato(StatoSms.DA_INVIARE);
-                bean.setTipo(TipoSms.PREP_OD);
-                smsController.programmaSms(bean);
-            }
-        }
-    }*/
 }

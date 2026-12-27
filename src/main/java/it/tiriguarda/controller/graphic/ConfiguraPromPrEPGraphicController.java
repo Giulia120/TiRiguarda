@@ -16,9 +16,9 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 
 public class ConfiguraPromPrEPGraphicController {
-	@FXML private CheckBox SMSCheckBox;
+	@FXML private CheckBox sMSCheckBox;
 	
-	@FXML private TextField OrarioPromField;
+	@FXML private TextField orarioPromField;
 	
 	@FXML private Button confermaButton;
 	
@@ -31,13 +31,13 @@ public class ConfiguraPromPrEPGraphicController {
 	}
 	
 	@FXML public void initialize() {
-        OrarioPromField.disableProperty().bind(SMSCheckBox.selectedProperty().not());
+        orarioPromField.disableProperty().bind(sMSCheckBox.selectedProperty().not());
     }
 	
 	@FXML public void onConfermaPrEP() {
 		try {
-			if(SMSCheckBox.isSelected()) {
-				String oraInserita = OrarioPromField.getText();
+			if(sMSCheckBox.isSelected()) {
+				String oraInserita = orarioPromField.getText();
 				
 				LocalTime ora = LocalTime.parse(oraInserita.trim());
 		        bean.setOrario(ora);

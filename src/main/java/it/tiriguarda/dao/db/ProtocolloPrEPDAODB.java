@@ -125,7 +125,6 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 		try (Connection conn = ConnectionFactory.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);) {
 			
-			System.out.println("[DEBUG DAO] Valore di 'data' passato a PreparedStatement: " + data);
 			ps.setString(1, utente);
 			ps.setDate(2, java.sql.Date.valueOf(data));
 			
@@ -188,6 +187,4 @@ public class ProtocolloPrEPDAODB implements ProtocolloPrEPDAO{
 	        throw new DatabaseNonRaggiungibileException("Errore aggiornamento protocollo.");
 	    }
 	}
-	
-	
 }

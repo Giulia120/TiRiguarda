@@ -19,8 +19,8 @@
          <children>
             <Button fx:id="confermaButton" layoutX="325.0" layoutY="443.0" mnemonicParsing="false" onAction="#onConfermaPrEP" prefHeight="53.0" prefWidth="152.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
             <Button fx:id="backButton" layoutX="29.0" layoutY="560.0" mnemonicParsing="false" onAction="#onBackButton" prefHeight="32.0" prefWidth="41.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
-            <CheckBox fx:id="SMSCheckBox" layoutX="366.0" layoutY="247.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="111.0" />
-            <TextField fx:id="OrarioPromField" layoutX="284.0" layoutY="343.0" prefHeight="41.0" prefWidth="235.0" />
+            <CheckBox fx:id="sMSCheckBox" layoutX="366.0" layoutY="247.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="111.0" />
+            <TextField fx:id="orarioPromField" layoutX="284.0" layoutY="343.0" prefHeight="41.0" prefWidth="235.0" />
          </children>
       </AnchorPane>
    </children>

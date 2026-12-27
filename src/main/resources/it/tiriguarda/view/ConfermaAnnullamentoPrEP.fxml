@@ -20,11 +20,11 @@
             <Button fx:id="siConfermaAnnullamento" layoutX="265.0" layoutY="382.0" mnemonicParsing="false" onAction="#onConfermaAnnullamento" prefHeight="54.0" prefWidth="88.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
             <Button fx:id="noConfermaAnnullamento" layoutX="447.0" layoutY="382.0" mnemonicParsing="false" onAction="#onNoConfermaAnnullamento" prefHeight="54.0" prefWidth="88.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
             <Button fx:id="backButton" layoutX="29.0" layoutY="561.0" mnemonicParsing="false" onAction="#onBackButton" prefHeight="33.0" prefWidth="42.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
-            <Label fx:id="TipoPrEPLabel" alignment="CENTER" layoutX="319.0" layoutY="232.0" prefHeight="30.0" prefWidth="162.0" textAlignment="CENTER">
+            <Label fx:id="tipoPrEPLabel" alignment="CENTER" layoutX="319.0" layoutY="232.0" prefHeight="30.0" prefWidth="162.0" textAlignment="CENTER">
                <font>
                   <Font name="System Bold" size="20.0" />
                </font></Label>
-            <Label fx:id="DataPrEPLabel" alignment="CENTER" layoutX="319.0" layoutY="290.0" prefHeight="30.0" prefWidth="162.0" textAlignment="CENTER">
+            <Label fx:id="dataPrEPLabel" alignment="CENTER" layoutX="319.0" layoutY="290.0" prefHeight="30.0" prefWidth="162.0" textAlignment="CENTER">
                <font>
                   <Font name="System Bold" size="20.0" />
                </font>

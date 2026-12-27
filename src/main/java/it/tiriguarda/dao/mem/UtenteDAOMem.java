@@ -19,9 +19,7 @@ public class UtenteDAOMem implements UtenteDAO {
     public Utente trovaPerUsername(String username) {
         for (Utente u : utentiInMemoria) {
             if (u.getUsername().equals(username)) {
-                Utente utente = new Utente(u.getUsername(), u.getPassword(), u.getSessoBiologico(), u.getNumeroTelefono());
-                
-                return utente;
+                return new Utente(u.getUsername(), u.getPassword(), u.getSessoBiologico(), u.getNumeroTelefono());
             }
         }
         return null;

@@ -16,18 +16,16 @@ public class AnnullaPrEPGraphicController {
 	@FXML private Button siConfermaAnnullamento;
 	@FXML private Button noConfermaAnnullamento;
 	@FXML private Button backButton;
-	@FXML private Label TipoPrEPLabel;
-	@FXML private Label DataPrEPLabel;
+	@FXML private Label tipoPrEPLabel;
+	@FXML private Label dataPrEPLabel;
+
 	
-	private PrEPAttivaBean beanInSospeso;
 	
-	@FXML
 	public void inizializza(PrEPAttivaBean bean) {
-	    this.beanInSospeso = bean;
-	    TipoPrEPLabel.setText(bean.getTipoPrEP().toString().replace("_", " "));
+	    tipoPrEPLabel.setText(bean.getTipoPrEP().toString().replace("_", " "));
 	    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 		String dataFormattata = bean.getDataInizio().format(formatter);
-		DataPrEPLabel.setText(dataFormattata);
+		dataPrEPLabel.setText(dataFormattata);
 	}
 	
 	@FXML

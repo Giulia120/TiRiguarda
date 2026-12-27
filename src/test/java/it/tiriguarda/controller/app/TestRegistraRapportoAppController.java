@@ -43,12 +43,6 @@ class TestRegistraRapportoAppController {
 	
 	@AfterEach
 	void tearDown() {
-		/*SessionManager.getInstance().clearSessione();
-		ProtocolloPrEPDAO dao = DAOFactory.getDAOFactory().createProtocolloPrEPDAO();
-		ProtocolloPrEP protocolloDiTest = dao.trovaProtocolloAttivo(utenteTest.getUsername()); 
-        if (protocolloDiTest!= null) {
-        	dao.annullaStatoProtocollo(protocolloDiTest);
-        	}*/
 		SessionManager.getInstance().clearSessione();
 	    Storage.getInstance().getProtocolli().clear();
 	    Storage.getInstance().getRapporti().clear();

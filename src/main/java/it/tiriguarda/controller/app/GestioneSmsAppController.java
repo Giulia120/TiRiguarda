@@ -36,32 +36,4 @@ public class GestioneSmsAppController {
         smsDao.eliminaSmsProgrammati(username, tipoSms);
         logger.info(() -> "Cancellati SMS futuri di tipo " + tipoSms.name() + " per l'utente " + username);
     }
-	
-	/*public void programmaPromemoriaPrEP() {
-		Utente utente = SessionManager.getInstance().getUtenteLoggato();
-	    if (utente == null) {
-	        throw new UtenteNonLoggatoException();
-	    }
-	    DAOFactory factory = DAOFactory.getDAOFactory();
-	    ProtocolloPrEPDAO protocolloDao = factory.createProtocolloPrEPDAO();
-	    ProtocolloPrEP protocollo = protocolloDao.trovaProtocolloAttivo(utente.getUsername());
-	    
-	    SmsDAO smsDao = factory.createSmsDAO();
-
-	    List<LocalDateTime> date = protocollo.calcolaGiorniPromemoria(protocollo.getDataInizio(), protocollo.getOra(), utente.getSessoBiologico());
-	    
-	    for(LocalDateTime data : date) {
-	    	String idSms = UUID.randomUUID().toString();
-	    	String testo = "Ricordati di assumere la PrEP";
-	    	
-	    	if(protocollo.getTipoPrEP() == TipologiaPrEP.DAILY) {
-	    		Sms sms = new Sms(utente.getUsername(), idSms, testo, data, TipoSms.PREP_DAILY);
-	    		smsDao.salvaSms(sms);
-	    	}else {
-	    		Sms sms = new Sms(utente.getUsername(), idSms, testo, data, TipoSms.PREP_OD);
-	    		smsDao.salvaSms(sms);
-	    	}
-	    	logger.info("Programmato SMS nel sistema.");
-	    }
-	}*/
 }

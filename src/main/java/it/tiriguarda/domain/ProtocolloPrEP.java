@@ -26,22 +26,16 @@ public abstract class ProtocolloPrEP {
 	
 	public boolean controlloSovrapposizioni(LocalDate nuovoInizio, LocalDate nuovaFine) {
 		if(this.dataFine == null) {
-			if(nuovaFine != null && nuovaFine.isBefore(this.dataInizio)) {
-				return false;
+			boolean finiscePrima = nuovaFine != null && nuovaFine.isBefore(this.dataInizio);
+				return !finiscePrima;
 			}
-			return true;
-		}
+		
 		if (nuovaFine == null) {
-	        if (this.dataFine.isBefore(nuovoInizio)) {
-	            return false; 
-	        }
-	        return true;
+			return !this.dataFine.isBefore(nuovoInizio);
 	    }
-		if (this.dataFine.isBefore(nuovoInizio) || nuovaFine.isBefore(this.dataInizio)) {
-	        return false; 
-	    } else {
-	        return true;  
-	    }
+		
+		boolean nonSovrapposte = this.dataFine.isBefore(nuovoInizio) || nuovaFine.isBefore(this.dataInizio);
+	    return !nonSovrapposte;
 	}
 	
 	public abstract List<LocalDateTime> calcolaGiorniPromemoria(LocalDate dataInizio, LocalTime ora, SessoBiologico sesso);

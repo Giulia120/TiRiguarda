@@ -52,8 +52,7 @@ public class AnnullaPrEPAppController {
 	private ProtocolloPrEP recuperaProtocolloAttivo(Utente utente) {
 		DAOFactory factory = DAOFactory.getDAOFactory();
 		ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
-		ProtocolloPrEP prepAttiva = dao.trovaProtocolloAttivo(utente.getUsername());
-		return prepAttiva;
+		return dao.trovaProtocolloAttivo(utente.getUsername());
 	}
 	
 	private void annullaDAO(ProtocolloPrEP prep) {

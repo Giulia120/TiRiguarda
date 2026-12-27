@@ -48,8 +48,7 @@ public class UtenteDAODB implements UtenteDAO{
 				String password = (rs.getString("password"));
 				String sesso = (rs.getString("sessoBiologico"));
 				String telefono = (rs.getString("numeroTelefono"));
-				Utente utente = new Utente(username, password, SessoBiologico.valueOf(sesso), telefono);
-				return utente;
+				return new Utente(username, password, SessoBiologico.valueOf(sesso), telefono);
 			}else {
 				return null;
 			}

@@ -43,7 +43,7 @@ public class PrEPAppController {
 		if(bean.getTipoPrEP() == TipologiaPrEP.ON_DEMAND) {
 			protocollo = new ProtocolloPrEPOnDemand(idProtocollo, userUtente, bean.getDataInizio(), bean.getStatoPrEP(), bean.getDataFine());
 			
-			if(bean.getStatoPrEP() == true) {
+			if(bean.getStatoPrEP()) {
 				((ProtocolloPrEPOnDemand) protocollo).aggiornaDataFine(bean.getDataInizio(), sesso);
 			}
 		} else {
@@ -61,18 +61,15 @@ public class PrEPAppController {
 			programmaSmsPrEP(protocollo, bean.getOrario(), sesso);
 			logger.info("Promemoria per protocollo programmati con successo.");
 		}
-		//logger.info("Promemoria per protocollo programmati con successo.");
+		
 	}
 	
 	private void controlloSovrapposizione(String utente, LocalDate dataInizio, LocalDate dataFine) {
-		System.out.println("[DEBUG] controlloSovrapposizione - dataInizio ricevuta: " + dataInizio);
-	    System.out.println("[DEBUG] controlloSovrapposizione - dataFine ricevuta: " + dataFine);
 		
 		DAOFactory factory = DAOFactory.getDAOFactory();
 		ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
 		List<ProtocolloPrEP> protocolli = dao.riepilogoPrEP(utente, LocalDate.of(2000, 1, 1));
 		for(ProtocolloPrEP p: protocolli) {
-			System.out.println("[DEBUG] Protocollo esistente trovato - Inizio: " + p.getDataInizio() + ", Fine: " + p.getDataFine());
 			if(p.controlloSovrapposizioni(dataInizio, dataFine)) {
 				throw new ProtocolloAttivoException();
 			}
@@ -120,74 +117,4 @@ public class PrEPAppController {
 			dao.annullaScaduto(protocollo);
 		}
 	}
-	/*public void configuraPrEP(ProtocolloPrEPBean bean) {
-	
-		Utente utente = SessionManager.getInstance().getUtenteLoggato();
-		if (utente == null) {
-	        throw new UtenteNonLoggatoException();
-	    }
-		
-		DAOFactory factory = DAOFactory.getDAOFactory();
-		ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
-		
-		if(dao.esisteProtocollo(utente.getUsername(), bean.getDataInizio())) {
-			throw new ProtocolloAttivoException();
-		}
-		ProtocolloPrEP protocollo = creaProtocolloPrEP(bean, utente);
-		if(protocollo.getDataFine() != null && protocollo.getDataFine().isBefore(LocalDate.now(ZoneId.systemDefault()))) {
-			logger.info("Il protocollo inserito ha data di fine nel passato, viene ragistrato come non attivo.");
-			
-			utente.setProtocolloAttivo(null);
-			protocollo.setStatoPrEP(false);
-		}else {
-			utente.setProtocolloAttivo(protocollo.getTipoPrEP());
-			UtenteDAO daoUtente = factory.createUtenteDAO();
-			daoUtente.aggiornaProtocolloAttivo(utente);
-			logger.info("Protocollo attivo registrato con successo.");
-		}
-		dao.configuraProtocollo(protocollo);
-		logger.info("Protocollo registrato con successo.");
-		}
-	
-	public void configuraVecchiaPrEP(OldProtocolloPrEPBean bean) {
-		Utente utente = SessionManager.getInstance().getUtenteLoggato();
-		if (utente == null) {
-	        throw new UtenteNonLoggatoException();
-	    }
-		
-		DAOFactory factory = DAOFactory.getDAOFactory();
-		ProtocolloPrEPDAO dao = factory.createProtocolloPrEPDAO();
-		
-		ProtocolloPrEP oldProtocollo;
-	
-		String idProtocollo = UUID.randomUUID().toString();
-        boolean statoPrEP = false; 
-        
-        if(bean.getTipoPrEP() == TipologiaPrEP.DAILY) {
-        	oldProtocollo = new ProtocolloPrEPDaily(idProtocollo, utente.getUsername(), bean.getDataInizio(), bean.getDataFine(), statoPrEP);
-        } else {
-        	oldProtocollo = new ProtocolloPrEPOnDemand(idProtocollo, utente.getUsername(), bean.getDataInizio(), bean.getDataFine(), statoPrEP);
-        }
-		
-		dao.configuraProtocollo(oldProtocollo);
-		logger.info("Protocollo registrato con successo.");
-	}
-	
-	private ProtocolloPrEP creaProtocolloPrEP(ProtocolloPrEPBean bean, Utente utente) {
-		String idProtocollo = UUID.randomUUID().toString();
-		
-		if(bean.getTipoPrEP() == TipologiaPrEP.DAILY) {
-            ProtocolloPrEPDaily protocolloDaily = new ProtocolloPrEPDaily(idProtocollo, utente.getUsername(), bean.getDataInizio(), true, bean.getOrario());
-            utente.setProtocolloAttivo(TipologiaPrEP.DAILY);
-            return protocolloDaily;
-        } else {
-            ProtocolloPrEPOnDemand protocolloOnD = new ProtocolloPrEPOnDemand(idProtocollo, utente.getUsername(), bean.getDataInizio(), true, bean.getOrario());
-            protocolloOnD.aggiornaDataFine(bean.getDataInizio(), utente.getSessoBiologico());
-            if (protocolloOnD.getDataFine().isAfter(LocalDate.now(ZoneId.systemDefault()))) {
-                utente.setProtocolloAttivo(TipologiaPrEP.ON_DEMAND);
-            }
-            return protocolloOnD;
-        }
-	}*/
-		
 }

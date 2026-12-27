@@ -26,32 +26,32 @@ public class ConfiguraPrEPCLIController {
 				return;
 			}
 			
-			Boolean isAttiva = leggiStatoPrEP(scanner);
-			if (isAttiva == null) {
-				return;
+			String stato = leggiStatoPrEP(scanner);
+			if ("INDIETRO".equals(stato)) {
+			    return; 
 			}
+			boolean isAttiva = "SI".equals(stato);
 
-			
 			try {
-				ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
-				bean.setTipoPrEP(tipo);
-				bean.setDataInizio(dataInizio);
-				bean.setStatoPrEP(isAttiva);
-				
-				if (isAttiva) {
-					ConfiguraPromPrEPCLIController smsController = new ConfiguraPromPrEPCLIController();
-					smsController.avvia(bean, scanner);
-				} else {
-					ConfiguraOldPrEPCLIController oldController = new ConfiguraOldPrEPCLIController();
-					oldController.avviaConfigurazione(bean, scanner);
-				}
-				completato = true;
-            } catch (DatiIncompletiException e) {
-            	ViewCLI.stampaErrore(e.getMessage());
-            } catch (DatabaseNonRaggiungibileException e) {
-            	ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
-            	throw e;
-            }
+			    ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
+			    bean.setTipoPrEP(tipo);
+			    bean.setDataInizio(dataInizio);
+			    bean.setStatoPrEP(isAttiva);
+
+			    if (isAttiva) {
+			        ConfiguraPromPrEPCLIController smsController = new ConfiguraPromPrEPCLIController();
+			        smsController.avvia(bean, scanner);
+			    } else {
+			        ConfiguraOldPrEPCLIController oldController = new ConfiguraOldPrEPCLIController();
+			        oldController.avviaConfigurazione(bean, scanner);
+			    }
+			    completato = true;
+			} catch (DatiIncompletiException e) {
+			    ViewCLI.stampaErrore(e.getMessage());
+			} catch (DatabaseNonRaggiungibileException e) {
+			    ViewCLI.stampaErroreCriticoEChiudi(e.getMessage());
+			    throw e;
+			}
     }
 }
 	
@@ -76,19 +76,19 @@ public class ConfiguraPrEPCLIController {
 		}
 	}
 	
-	private Boolean leggiStatoPrEP(Scanner scanner) {
+	private String leggiStatoPrEP(Scanner scanner) {
 		while (true) {
 			ViewCLI.stampaMessaggio("Stai assumendo questa PrEP attualmente? [si/no]: ");
 			String risposta = scanner.nextLine().trim();
 
 			if (risposta.equalsIgnoreCase("q")) {
-				return null;
+				return "INDIETRO";
 			}
 			if (risposta.equalsIgnoreCase("si") || risposta.equalsIgnoreCase("sì")) {
-				return true;
+				return "SI";
 			}
 			if (risposta.equalsIgnoreCase("no")) {
-				return false;
+				return "NO";
 			}
 			ViewCLI.stampaInvalido();
 		}

@@ -1,14 +1,9 @@
 package it.tiriguarda.controller.graphic;
 
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
-
-import it.tiriguarda.controller.app.PrEPAppController;
 import it.tiriguarda.domain.TipologiaPrEP;
 import it.tiriguarda.dto.ProtocolloPrEPBean;
 import it.tiriguarda.exception.DatabaseNonRaggiungibileException;
 import it.tiriguarda.exception.DatiIncompletiException;
-import it.tiriguarda.exception.ProtocolloAttivoException;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,11 +12,10 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.RadioButton;
 
 public class ConfiguraPrEPGraphicController {
-	private TipologiaPrEP tipoPrEP;
 	
-	@FXML private RadioButton OnDemandRadio;
+	@FXML private RadioButton onDemandRadio;
 	
-	@FXML private RadioButton DailyRadio;
+	@FXML private RadioButton dailyRadio;
 	
 	@FXML private DatePicker dataInizioPrEPPicker;
 	
@@ -29,13 +23,13 @@ public class ConfiguraPrEPGraphicController {
 	
 	@FXML private Button backButton;
 	
-	@FXML private CheckBox OldPrepCheckBox;
+	@FXML private CheckBox oldPrepCheckBox;
 	
 
 	@FXML public void onConfermaPrEP() {
 		 try {
 			 ProtocolloPrEPBean bean = new ProtocolloPrEPBean();
-			 if(OnDemandRadio.isSelected()) {
+			 if(onDemandRadio.isSelected()) {
 				 bean.setTipoPrEP(TipologiaPrEP.ON_DEMAND);
 			 }else {
 				 bean.setTipoPrEP(TipologiaPrEP.DAILY);
@@ -43,7 +37,7 @@ public class ConfiguraPrEPGraphicController {
 			 
 			 bean.setDataInizio(dataInizioPrEPPicker.getValue());
 			 
-			 if (OldPrepCheckBox.isSelected()) {
+			 if (oldPrepCheckBox.isSelected()) {
 				 bean.setStatoPrEP(true);
 				 ViewDispatcher.mostraSchermataSmsPrEP(bean);
 			 } else {
